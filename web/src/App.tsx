@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Ajustes } from "../../shared/types";
 import { ajustesSalvos, aoMudarContaEmOutraAba, api, apelidoSalvo, contaSalva, esquecerTudo, salvarAjustes, salvarApelido, salvarConta, type Conta } from "./api";
-import { aplicarTema, carregarTema, salvarTema, type Tema } from "./tema";
 import { useBoletim } from "./useBoletim";
 import Configurar from "./components/Configurar";
 import Painel from "./components/Painel";
@@ -10,11 +9,11 @@ import Calendario from "./components/Calendario";
 import Formatura from "./components/Formatura";
 import Perfil from "./components/Perfil";
 import AjustesView from "./components/AjustesView";
-import Aparencia from "./components/Aparencia";
 import Capa from "./components/Capa";
 import Icone from "./components/Icone";
+import Logo from "./components/Logo";
 
-const ABAS = { painel: "Painel", materias: "Matérias", calendario: "Calendário", formatura: "Formatura", perfil: "Perfil", ajustes: "Ajustes", aparencia: "Aparência" } as const;
+const ABAS = { painel: "Painel", materias: "Matérias", calendario: "Calendário", formatura: "Formatura", perfil: "Perfil", ajustes: "Ajustes" } as const;
 type Aba = keyof typeof ABAS;
 /** No celular estas ficam na barra de baixo; as outras entram em "Mais" */
 const PRINCIPAIS: Aba[] = ["painel", "materias", "calendario", "formatura"];
@@ -24,16 +23,6 @@ export default function App() {
   const [conta, setConta] = useState<Conta | null>(contaSalva);
   const [pessoa, setPessoa] = useState(0); // muda a cada troca de pessoa e recria as telas do zero
   const [ajustes, setAjustes] = useState<Ajustes>(ajustesSalvos);
-  const [tema, setTema] = useState<Tema>(carregarTema);
-
-  useEffect(() => {
-    aplicarTema(tema);
-    salvarTema(tema);
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const ouvir = () => aplicarTema(tema);
-    mq.addEventListener("change", ouvir);
-    return () => mq.removeEventListener("change", ouvir);
-  }, [tema]);
 
   // Outra aba entrou, saiu ou trocou de conta: recomeça com o que está salvo agora
   useEffect(() => aoMudarContaEmOutraAba(() => location.reload()), []);
@@ -65,8 +54,6 @@ export default function App() {
       ajustes={ajustes}
       onAjustes={(a) => { salvarAjustes(a); setAjustes(a); }}
       onSair={() => { esquecerTudo(); setAjustes(ajustesSalvos()); setConta(null); }}
-      tema={tema}
-      setTema={setTema}
     />
   );
 }
@@ -77,11 +64,9 @@ interface Props {
   ajustes: Ajustes;
   onAjustes: (a: Ajustes) => void;
   onSair: () => void;
-  tema: Tema;
-  setTema: (t: Tema) => void;
 }
 
-function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }: Props) {
+function Conectado({ conta, onConta, ajustes, onAjustes, onSair }: Props) {
   const [aba, setAba] = useState<Aba>(() => (location.hash.slice(1) in ABAS ? (location.hash.slice(1) as Aba) : "painel"));
   const [mais, setMais] = useState(false);
   const menu = useRef<HTMLElement>(null);
@@ -129,7 +114,7 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }
   return (
     <div className="app">
       <header className="topo">
-        <p className="marca">Boletim</p>
+        <Logo />
         <nav className="abas" aria-label="Seções" ref={menu}>
           {PRINCIPAIS.map(botao)}
           <div className={`abas-extras${mais ? " aberto" : ""}`} id="abas-extras">{EXTRAS.map(botao)}</div>
@@ -168,7 +153,6 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }
           />
         )}
         {aba === "ajustes" && <AjustesView conta={conta} ajustes={ajustes} onAjustes={onAjustes} onConta={onConta} onSair={onSair} />}
-        {aba === "aparencia" && <Aparencia tema={tema} onMudar={setTema} />}
       </main>
     </div>
   );

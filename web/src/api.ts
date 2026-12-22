@@ -37,7 +37,6 @@ export const api = {
 };
 
 const CHAVE_CONTA = "boletim.conta";
-const CHAVE_TEMA = "boletim.tema";
 const CHAVES_PESSOAIS = [CHAVE_CONTA, "boletim.ajustes", "boletim.notas", "boletim.feitos", "boletim.simulacoes", "boletim.pessoais", "boletim.grade", "boletim.perfil"];
 
 /** true quando a pessoa escolheu não ser lembrada: tudo some ao fechar a aba */
@@ -49,8 +48,8 @@ export function contaTemporaria(): boolean {
   }
 }
 
-/** Os dados pessoais ficam no mesmo lugar que a conta; o tema fica sempre no navegador */
-const armazem = (chave: string) => (chave !== CHAVE_TEMA && contaTemporaria() ? sessionStorage : localStorage);
+/** Os dados pessoais ficam no mesmo lugar que a conta */
+const armazem = (chave: string) => (contaTemporaria() ? sessionStorage : localStorage);
 
 /** Lê/grava no navegador sem quebrar se o armazenamento não existir */
 export const local = {
@@ -124,7 +123,7 @@ export const apelidoSalvo = () => {
 };
 export const salvarApelido = (apelido: string) => local.gravar("boletim.perfil", { apelido });
 
-/** Desconectar: apaga token e dados pessoais deste navegador (o tema fica) */
+/** Desconectar: apaga token e dados pessoais deste navegador */
 export function esquecerTudo() {
   local.apagar(...CHAVES_PESSOAIS);
 }

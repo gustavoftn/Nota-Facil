@@ -1,5 +1,6 @@
 // Tela de entrada: o que o app faz, ao lado do formulário de conexão.
 import type { ReactNode } from "react";
+import Logo from "./Logo";
 
 const EXEMPLO = [
   { nome: "Cálculo", nota: 38, maximo: 92 },
@@ -11,7 +12,7 @@ export default function Capa({ children }: { children: ReactNode }) {
   return (
     <main className="tela-entrada">
       <section className="capa">
-        <p className="marca">Boletim</p>
+        <Logo />
         <h1>Veja quanto falta para passar em cada matéria</h1>
         <p>Suas notas, provas e entregas do Canvas em um só lugar.</p>
         <div className="regua" role="img" aria-label="Exemplo de três matérias comparadas com a média 60">
