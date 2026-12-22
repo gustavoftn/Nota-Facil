@@ -66,5 +66,5 @@ export const salvarAjustes = (a: Ajustes) => local.gravar("boletim.ajustes", a);
 
 /** Desconectar: apaga token e dados pessoais deste navegador (o tema fica) */
 export function esquecerTudo() {
-  local.apagar("boletim.conta", "boletim.ajustes", "boletim.notas", "boletim.feitos", "boletim.simulacoes", "boletim.pessoais");
+  local.apagar("boletim.conta", "boletim.ajustes", "boletim.notas", "boletim.feitos", "boletim.simulacoes", "boletim.pessoais", "boletim.grade");
 }
