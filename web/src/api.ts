@@ -63,7 +63,6 @@ export const api = {
 };
 
 const CHAVE_CONTA = "boletim.conta";
-const CHAVE_TEMA = "boletim.tema";
 const CHAVE_PENDENTES = "boletim.pendentes";
 /** Também ficam na conta, no servidor, e aparecem em qualquer aparelho */
 const SINCRONIZADAS = {
@@ -87,8 +86,8 @@ export function contaTemporaria(): boolean {
   }
 }
 
-/** Os dados pessoais ficam no mesmo lugar que a conta; o tema fica sempre no navegador */
-const armazem = (chave: string) => (chave !== CHAVE_TEMA && contaTemporaria() ? sessionStorage : localStorage);
+/** Os dados pessoais ficam no mesmo lugar que a conta */
+const armazem = (chave: string) => (contaTemporaria() ? sessionStorage : localStorage);
 
 /** Lê/grava no navegador sem quebrar se o armazenamento não existir */
 export const local = {
@@ -221,7 +220,7 @@ export const apelidoSalvo = () => {
 };
 export const salvarApelido = (apelido: string) => local.gravar("boletim.perfil", { apelido });
 
-/** Apaga deste navegador a conta e os dados pessoais (o tema fica) */
+/** Apaga deste navegador a conta e os dados pessoais */
 export function esquecerTudo() {
   usuarioAtual = undefined;
   clearTimeout(espera);
