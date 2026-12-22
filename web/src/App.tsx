@@ -85,6 +85,7 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }
   const [aba, setAba] = useState<Aba>(() => (location.hash.slice(1) in ABAS ? (location.hash.slice(1) as Aba) : "painel"));
   const [mais, setMais] = useState(false);
   const menu = useRef<HTMLElement>(null);
+  const [apelido, setApelido] = useState(apelidoSalvo);
   const b = useBoletim(conta, ajustes);
 
   useEffect(() => {
@@ -136,7 +137,7 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }
             <Icone nome="mais" />Mais
           </button>
         </nav>
-        <p className="quem"><b>{conta.nome}</b><span>{new URL(conta.canvasUrl).hostname}</span></p>
+        <p className="quem"><b>{apelido || conta.nome}</b><span>{new URL(conta.canvasUrl).hostname}</span></p>
       </header>
 
       <main>
