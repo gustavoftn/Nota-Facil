@@ -7,10 +7,11 @@ import Configurar from "./components/Configurar";
 import Painel from "./components/Painel";
 import Materias from "./components/Materias";
 import Calendario from "./components/Calendario";
+import Formatura from "./components/Formatura";
 import AjustesView from "./components/AjustesView";
 import Aparencia from "./components/Aparencia";
 
-const ABAS = { painel: "Painel", materias: "Matérias", calendario: "Calendário", ajustes: "Ajustes", aparencia: "Aparência" } as const;
+const ABAS = { painel: "Painel", materias: "Matérias", calendario: "Calendário", formatura: "Formatura", ajustes: "Ajustes", aparencia: "Aparência" } as const;
 type Aba = keyof typeof ABAS;
 
 export default function App() {
@@ -109,6 +110,7 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }
         {b.dados && aba === "painel" && <Painel b={b} irPara={setAba} />}
         {b.dados && aba === "materias" && <Materias b={b} />}
         {b.dados && aba === "calendario" && <Calendario b={b} />}
+        {aba === "formatura" && <Formatura />}
         {aba === "ajustes" && <AjustesView conta={conta} ajustes={ajustes} onAjustes={onAjustes} onConta={onConta} onSair={onSair} />}
         {aba === "aparencia" && <Aparencia tema={tema} onMudar={setTema} />}
       </main>

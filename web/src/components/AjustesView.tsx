@@ -92,7 +92,7 @@ export default function AjustesView({ conta, ajustes, onAjustes, onConta, onSair
             <button onClick={() => setTrocarToken(true)}>Trocar instituição ou token</button>
             {confirmaSair ? (
               <>
-                <span>Apagar token, ajustes, simulações e lembretes deste navegador?</span>
+                <span>Apagar token, ajustes, simulações, lembretes e a grade da aba Formatura deste navegador?</span>
                 <button className="perigo" onClick={onSair}>Sim, desconectar</button>
                 <button onClick={() => setConfirmaSair(false)}>Cancelar</button>
               </>
