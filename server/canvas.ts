@@ -40,6 +40,11 @@ export interface CanvasAtividade {
   submission?: CanvasEntrega;
 }
 export interface CanvasUsuario { name: string; short_name?: string }
+export interface CanvasPerfil extends CanvasUsuario {
+  primary_email?: string | null;
+  login_id?: string | null;
+  avatar_url?: string | null;
+}
 
 /** GET com token + paginação automática (segue o cabeçalho Link rel="next"). */
 async function get<T>(cred: Credenciais, caminho: string): Promise<T> {
@@ -71,6 +76,7 @@ async function get<T>(cred: Credenciais, caminho: string): Promise<T> {
 
 export const canvas = {
   eu: (c: Credenciais) => get<CanvasUsuario>(c, "/users/self"),
+  perfil: (c: Credenciais) => get<CanvasPerfil>(c, "/users/self/profile"),
   cursos: (c: Credenciais) =>
     get<CanvasCurso[]>(c, "/courses?enrollment_state=active&include[]=term&include[]=total_scores&per_page=100"),
   atividades: (c: Credenciais, cursoId: number) =>
