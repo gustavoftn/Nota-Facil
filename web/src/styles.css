@@ -98,7 +98,7 @@ textarea { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 14
 .configurar { align-self: center; justify-self: center; width: 100%; max-width: 520px; padding: calc(var(--p) * 2); background: transparent; }
 .configurar h1 { font-size: 1.7em; }
 .configurar > p { color: var(--suave); margin: 8px 0 calc(var(--p) * 1.5); }
-.configurar > p.aviso { color: var(--perigo-texto); }
+.configurar > p.aviso.perigo { color: var(--perigo-texto); }
 .configurar details { margin-bottom: var(--p); }
 .configurar summary { cursor: pointer; color: var(--primaria-texto); font-weight: 600; min-height: 32px; }
 .configurar button { width: 100%; }
@@ -346,3 +346,9 @@ textarea { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 14
 .perfil-dados > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
 .perfil-dados dt { color: var(--suave); }
 .perfil-dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---------- entrada com usuário e senha ---------- */
+button.texto, .configurar button.texto { width: auto; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--primaria-texto); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.entrada-opcoes { margin-bottom: var(--p); }
+.entrada-trocas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 8px; }
+.configurar > p.aviso.sucesso { color: var(--texto); margin: 0 0 var(--p); }

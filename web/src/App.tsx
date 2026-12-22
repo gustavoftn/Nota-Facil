@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { Ajustes } from "../../shared/types";
-import { ajustesSalvos, aoMudarContaEmOutraAba, api, apelidoSalvo, contaSalva, esquecerTudo, salvarAjustes, salvarApelido, salvarConta, type Conta } from "./api";
+import type { Ajustes, Conta, ContaAberta } from "../../shared/types";
+import { ajustesSalvos, aoMudarContaEmOutraAba, api, apelidoSalvo, contaAntiga, esquecerTudo, receberConta, salvarAjustes, salvarApelido, SemSessao } from "./api";
 import { aplicarTema, carregarTema, salvarTema, type Tema } from "./tema";
 import { useBoletim } from "./useBoletim";
-import Configurar from "./components/Configurar";
+import Entrada from "./components/Entrada";
 import Painel from "./components/Painel";
 import Materias from "./components/Materias";
 import Calendario from "./components/Calendario";
@@ -21,7 +21,9 @@ const PRINCIPAIS: Aba[] = ["painel", "materias", "calendario", "formatura"];
 const EXTRAS = (Object.keys(ABAS) as Aba[]).filter((a) => !PRINCIPAIS.includes(a));
 
 export default function App() {
-  const [conta, setConta] = useState<Conta | null>(contaSalva);
+  const [conta, setConta] = useState<Conta | null>(null);
+  const [abrindo, setAbrindo] = useState(true);
+  const [erro, setErro] = useState("");
   const [pessoa, setPessoa] = useState(0); // muda a cada troca de pessoa e recria as telas do zero
   const [ajustes, setAjustes] = useState<Ajustes>(ajustesSalvos);
   const [tema, setTema] = useState<Tema>(carregarTema);
@@ -38,33 +40,48 @@ export default function App() {
   // Outra aba entrou, saiu ou trocou de conta: recomeça com o que está salvo agora
   useEffect(() => aoMudarContaEmOutraAba(() => location.reload()), []);
 
-  // Contas salvas por versões antigas não têm o ID do Canvas
-  useEffect(() => {
-    if (!conta || conta.id !== undefined) return;
-    let valendo = true;
-    api.eu(conta).then(({ id }) => {
-      if (valendo) entrar({ ...conta, id });
-    }).catch(() => { /* token vencido ou sem rede: tenta na próxima vez */ });
-    return () => { valendo = false; };
-  }, [conta]);
-
-  function entrar(c: Conta, lembrar?: boolean) {
-    if (salvarConta(c, lembrar)) {
-      setAjustes(ajustesSalvos());
-      setPessoa((n) => n + 1);
+  async function abrir() {
+    setAbrindo(true);
+    setErro("");
+    try {
+      entrar(await api.sessao());
+    } catch (e) {
+      // Sem sessão não sobra nada de ninguém aqui, a não ser a conta antiga que ainda vai virar usuário
+      if (e instanceof SemSessao) { if (!contaAntiga()) esquecerTudo(); }
+      else setErro((e as Error).message);
+    } finally {
+      setAbrindo(false);
     }
-    setConta(c);
+  }
+  useEffect(() => { abrir(); }, []);
+
+  function entrar(c: ContaAberta) {
+    receberConta(c);
+    setAjustes(ajustesSalvos());
+    setPessoa((n) => n + 1);
+    setConta(c.conta);
   }
 
-  if (!conta) return <Capa><Configurar onPronto={entrar} /></Capa>;
+  if (abrindo) return <p className="carregando">Abrindo…</p>;
+  if (erro)
+    return (
+      <Capa>
+        <div className="configurar cartao">
+          <h1>Não foi possível abrir sua conta</h1>
+          <p className="aviso perigo" role="alert">{erro}</p>
+          <button className="primario" onClick={abrir}>Tentar de novo</button>
+        </div>
+      </Capa>
+    );
+  if (!conta) return <Capa><Entrada onPronto={entrar} /></Capa>;
   return (
     <Conectado
       key={pessoa}
       conta={conta}
-      onConta={entrar}
+      onConta={setConta}
       ajustes={ajustes}
       onAjustes={(a) => { salvarAjustes(a); setAjustes(a); }}
-      onSair={() => { esquecerTudo(); setAjustes(ajustesSalvos()); setConta(null); }}
+      onSaiu={() => { esquecerTudo(); setAjustes(ajustesSalvos()); setConta(null); }}
       tema={tema}
       setTema={setTema}
     />
@@ -73,15 +90,16 @@ export default function App() {
 
 interface Props {
   conta: Conta;
-  onConta: (c: Conta, lembrar?: boolean) => void;
+  onConta: (c: Conta) => void;
   ajustes: Ajustes;
   onAjustes: (a: Ajustes) => void;
-  onSair: () => void;
+  /** Saiu ou excluiu a conta: limpa este navegador */
+  onSaiu: () => void;
   tema: Tema;
   setTema: (t: Tema) => void;
 }
 
-function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }: Props) {
+function Conectado({ conta, onConta, ajustes, onAjustes, onSaiu, tema, setTema }: Props) {
   const [aba, setAba] = useState<Aba>(() => (location.hash.slice(1) in ABAS ? (location.hash.slice(1) as Aba) : "painel"));
   const [mais, setMais] = useState(false);
   const menu = useRef<HTMLElement>(null);
@@ -165,9 +183,11 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }
             onApelido={(a) => { salvarApelido(a); setApelido(a); }}
             materias={b.dados?.materias.length ?? null}
             irPara={setAba}
+            onConta={onConta}
+            onSaiu={onSaiu}
           />
         )}
-        {aba === "ajustes" && <AjustesView conta={conta} ajustes={ajustes} onAjustes={onAjustes} onConta={onConta} onSair={onSair} />}
+        {aba === "ajustes" && <AjustesView ajustes={ajustes} onAjustes={onAjustes} />}
         {aba === "aparencia" && <Aparencia tema={tema} onMudar={setTema} />}
       </main>
     </div>

@@ -24,6 +24,7 @@
     "shared",
     "web/src",
     "api",
+    "banco",
     "vite.config.ts"
   ]
 }

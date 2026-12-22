@@ -1,8 +1,8 @@
 // Busca o boletim, atualiza sozinho e guarda o estado local (feitos, simulações, eventos pessoais).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Simulacao } from "../../shared/calculo";
-import type { Ajustes, Boletim, Evento } from "../../shared/types";
-import { api, local, type Conta } from "./api";
+import type { Ajustes, Boletim, Conta, Evento } from "../../shared/types";
+import { api, local } from "./api";
 
 export interface EventoPessoal {
   id: string;
@@ -56,7 +56,7 @@ export function useBoletim(conta: Conta, ajustes: Ajustes) {
     setCarregando(true);
     setErro("");
     try {
-      const b = await api.boletim(conta, ajustes);
+      const b = await api.boletim(ajustes);
       if (contaEmUso.current !== conta) return;
       setDados(b);
       setNovas(notasNovas(b));

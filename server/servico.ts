@@ -1,8 +1,7 @@
-// Lógica da API, sem estado: cada chamada traz URL, token e ajustes do próprio usuário.
-// Usada tanto pelo servidor local (Express) quanto pelas funções da Vercel (pasta api/).
-import { AJUSTES_PADRAO, validarAjustes } from "../shared/ajustes.js";
-import type { Ajustes, Boletim, Credenciais, Pedido, Perfil, Termo, Usuario } from "../shared/types.js";
-import { canvas, ErroCanvas } from "./canvas.js";
+// Consultas ao Canvas, sem estado: quem chama informa endereço e token.
+import type { Ajustes, Boletim, Credenciais, Perfil, Termo, Usuario } from "../shared/types.js";
+import { canvas } from "./canvas.js";
+import { ErroApp } from "./erro.js";
 import { eventosDoCurso, montarMateria } from "./notas.js";
 
 /**
@@ -11,14 +10,14 @@ import { eventosDoCurso, montarMateria } from "./notas.js";
  * Para testar com um Canvas falso local, defina CANVAS_DEV=http://127.0.0.1:4000
  */
 export function normalizarUrl(entrada: unknown): string {
-  if (typeof entrada !== "string" || !entrada.trim()) throw new ErroCanvas("Informe o endereço do Canvas", 400);
+  if (typeof entrada !== "string" || !entrada.trim()) throw new ErroApp("Informe o endereço do Canvas", 400);
   let s = entrada.trim();
   if (!/^https?:\/\//i.test(s)) s = "https://" + s;
   let url: URL;
   try {
     url = new URL(s);
   } catch {
-    throw new ErroCanvas("Endereço do Canvas inválido", 400);
+    throw new ErroApp("Endereço do Canvas inválido", 400);
   }
   if (process.env.CANVAS_DEV && url.origin === process.env.CANVAS_DEV) return url.origin;
 
@@ -28,21 +27,13 @@ export function normalizarUrl(entrada: unknown): string {
     /^(127|10|0)\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h) ||
     /^172\.(1[6-9]|2\d|3[01])\./.test(h) || h.startsWith("[");
   if (url.protocol !== "https:" || url.port || interno || url.username)
-    throw new ErroCanvas("Use o endereço público do Canvas, com https:// (ex.: suafaculdade.instructure.com)", 400);
+    throw new ErroApp("Use o endereço público do Canvas, com https:// (ex.: suafaculdade.instructure.com)", 400);
   return url.origin;
-}
-
-export function lerPedido(corpo: unknown): { cred: Credenciais; aj: Ajustes } {
-  const p = (corpo ?? {}) as Partial<Pedido>;
-  if (typeof p.token !== "string" || p.token.trim().length < 10) throw new ErroCanvas("Informe o token de acesso", 400);
-  return {
-    cred: { canvasUrl: normalizarUrl(p.canvasUrl), token: p.token.trim() },
-    aj: validarAjustes(AJUSTES_PADRAO, p.ajustes),
-  };
 }
 
 export async function quemSou(cred: Credenciais): Promise<Usuario> {
   const eu = await canvas.eu(cred);
+  if (!Number.isSafeInteger(eu.id) || !(eu.short_name || eu.name)) throw new ErroApp("Esse endereço não respondeu como um Canvas. Confira o endereço da instituição.");
   return { id: eu.id, nome: eu.short_name || eu.name };
 }
 
@@ -94,20 +85,4 @@ export async function montarBoletim(cred: Credenciais, aj: Ajustes): Promise<Bol
     materias: ok.map((x) => x.materia).sort((a, b) => a.nome.localeCompare(b.nome)),
     eventos: ok.flatMap((x) => x.eventos).sort((a, b) => Date.parse(a.data) - Date.parse(b.data)),
   };
-}
-
-export type Rota = "eu" | "perfil" | "termos" | "boletim";
-
-/** Executa uma rota e devolve { status, corpo } — o formato de resposta fica com quem chama */
-export async function executar(rota: Rota, corpo: unknown): Promise<{ status: number; corpo: unknown }> {
-  try {
-    const { cred, aj } = lerPedido(corpo);
-    const dados =
-      rota === "eu" ? await quemSou(cred) : rota === "perfil" ? await lerPerfil(cred) : rota === "termos" ? await listarTermos(cred) : await montarBoletim(cred, aj);
-    return { status: 200, corpo: dados };
-  } catch (e) {
-    const status = e instanceof ErroCanvas ? e.status : 502;
-    const msg = e instanceof Error ? (e.name === "TimeoutError" ? "O Canvas demorou demais para responder" : e.message) : String(e);
-    return { status, corpo: { erro: msg } };
-  }
 }
