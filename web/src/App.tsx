@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Ajustes } from "../../shared/types";
-import { ajustesSalvos, contaSalva, esquecerTudo, salvarAjustes, salvarConta, type Conta } from "./api";
+import { ajustesSalvos, apelidoSalvo, contaSalva, esquecerTudo, salvarAjustes, salvarApelido, salvarConta, type Conta } from "./api";
 import { aplicarTema, carregarTema, salvarTema, type Tema } from "./tema";
 import { useBoletim } from "./useBoletim";
 import Configurar from "./components/Configurar";
@@ -8,12 +8,13 @@ import Painel from "./components/Painel";
 import Materias from "./components/Materias";
 import Calendario from "./components/Calendario";
 import Formatura from "./components/Formatura";
+import Perfil from "./components/Perfil";
 import AjustesView from "./components/AjustesView";
 import Aparencia from "./components/Aparencia";
 import Capa from "./components/Capa";
 import Icone from "./components/Icone";
 
-const ABAS = { painel: "Painel", materias: "Matérias", calendario: "Calendário", formatura: "Formatura", ajustes: "Ajustes", aparencia: "Aparência" } as const;
+const ABAS = { painel: "Painel", materias: "Matérias", calendario: "Calendário", formatura: "Formatura", perfil: "Perfil", ajustes: "Ajustes", aparencia: "Aparência" } as const;
 type Aba = keyof typeof ABAS;
 /** No celular estas ficam na barra de baixo; as outras entram em "Mais" */
 const PRINCIPAIS: Aba[] = ["painel", "materias", "calendario", "formatura"];
@@ -138,6 +139,15 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }
         {b.dados && aba === "materias" && <Materias b={b} />}
         {b.dados && aba === "calendario" && <Calendario b={b} />}
         {aba === "formatura" && <Formatura />}
+        {aba === "perfil" && (
+          <Perfil
+            conta={conta}
+            apelido={apelido}
+            onApelido={(a) => { salvarApelido(a); setApelido(a); }}
+            materias={b.dados?.materias.length ?? null}
+            irPara={setAba}
+          />
+        )}
         {aba === "ajustes" && <AjustesView conta={conta} ajustes={ajustes} onAjustes={onAjustes} onConta={onConta} onSair={onSair} />}
         {aba === "aparencia" && <Aparencia tema={tema} onMudar={setTema} />}
       </main>

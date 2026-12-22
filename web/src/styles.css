@@ -333,3 +333,16 @@ textarea { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 14
 .aula { display: grid; grid-template-columns: 1.3fr 1fr 1fr 44px; gap: 6px; margin-bottom: 8px; }
 .aula > * { padding-inline: 8px; }
 @media (max-width: 480px) { .aula { grid-template-columns: 1fr 1fr 44px; } .aula select { grid-column: 1 / -1; } }
+
+/* ---------- perfil ---------- */
+.perfil-topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p); }
+.perfil-topo > div { flex: 1 1 200px; overflow-wrap: anywhere; }
+.perfil-topo h2 { margin: 0; font-size: 1.6em; }
+.perfil-topo p { margin: 4px 0 0; color: var(--suave); }
+.avatar { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--primaria); color: var(--fundo); font-size: 1.8em; font-weight: 700; }
+.perfil-nome { margin-bottom: 8px; }
+.perfil-nome > label { margin: 0; }
+.perfil-dados { margin: 0 0 var(--p); }
+.perfil-dados > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
+.perfil-dados dt { color: var(--suave); }
+.perfil-dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
