@@ -91,7 +91,7 @@ export default function Configurar({ onPronto, contaAtual }: Props) {
             Abra {origem && url ? <a href={`${origem}/profile/settings`} target="_blank" rel="noreferrer">{origem}/profile/settings</a> : "o Canvas"} (Conta → Configurações).
           </li>
           <li>Em "Integrações aprovadas", clique em <b>+ Novo token de acesso</b>.</li>
-          <li>Dê um nome (ex.: Boletim), defina uma data de validade, gere e copie o token. Ele só aparece uma vez.</li>
+          <li>Dê um nome (ex.: Nota Fácil), defina uma data de validade, gere e copie o token. Ele só aparece uma vez.</li>
         </ol>
         <p>
           O token dá acesso à sua conta do Canvas: não compartilhe com ninguém. Ele fica guardado neste navegador e só passa pelo
