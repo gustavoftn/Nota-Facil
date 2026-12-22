@@ -125,9 +125,9 @@ export default function Formatura() {
           </section>
 
           <div className="barra-acoes">
-            <div className="chips" role="group" aria-label="Como ver as matérias">
+            <div className="segmentos" role="group" aria-label="Como ver as matérias">
               {(Object.keys(VISOES) as Visao[]).map((v) => (
-                <button key={v} className={visao === v ? "primario" : ""} aria-pressed={visao === v} onClick={() => setVisao(v)}>{VISOES[v]}</button>
+                <button key={v} aria-pressed={visao === v} onClick={() => setVisao(v)}>{VISOES[v]}</button>
               ))}
             </div>
             <button onClick={() => setEditando(nova())}>Adicionar matéria</button>

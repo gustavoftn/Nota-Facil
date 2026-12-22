@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FONTES, PRESETS, escuroAgora, temaPadrao, type Paleta, type Tema } from "../tema";
+import { FONTES, PRESETS, escuroAgora, mesmoTema, temaPadrao, type Paleta, type Tema } from "../tema";
 
 interface Props {
   tema: Tema;
@@ -38,8 +38,8 @@ export default function Aparencia({ tema, onMudar }: Props) {
         <h2>Temas prontos</h2>
         <div className="presets">
           {Object.entries(PRESETS).map(([nome, p]) => (
-            <button key={nome} className="preset" onClick={() => onMudar(structuredClone(p))}>
-              <span style={{ background: p.claro.fundo }}>
+            <button key={nome} className="preset" aria-pressed={mesmoTema(tema, p)} onClick={() => onMudar(structuredClone(p))}>
+              <span style={{ background: p[p.modo === "escuro" ? "escuro" : "claro"].fundo }}>
                 <i style={{ background: p.primaria }} />
                 <i style={{ background: p.sucesso }} />
                 <i style={{ background: p.perigo }} />

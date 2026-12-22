@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Ajustes } from "../../shared/types";
 import { ajustesSalvos, contaSalva, esquecerTudo, salvarAjustes, salvarConta, type Conta } from "./api";
 import { aplicarTema, carregarTema, salvarTema, type Tema } from "./tema";
@@ -10,9 +10,14 @@ import Calendario from "./components/Calendario";
 import Formatura from "./components/Formatura";
 import AjustesView from "./components/AjustesView";
 import Aparencia from "./components/Aparencia";
+import Capa from "./components/Capa";
+import Icone from "./components/Icone";
 
 const ABAS = { painel: "Painel", materias: "Matérias", calendario: "Calendário", formatura: "Formatura", ajustes: "Ajustes", aparencia: "Aparência" } as const;
 type Aba = keyof typeof ABAS;
+/** No celular estas ficam na barra de baixo; as outras entram em "Mais" */
+const PRINCIPAIS: Aba[] = ["painel", "materias", "calendario", "formatura"];
+const EXTRAS = (Object.keys(ABAS) as Aba[]).filter((a) => !PRINCIPAIS.includes(a));
 
 export default function App() {
   const [conta, setConta] = useState<Conta | null>(contaSalva);
@@ -33,7 +38,7 @@ export default function App() {
     setConta(c);
   }
 
-  if (!conta) return <Configurar onPronto={entrar} />;
+  if (!conta) return <Capa><Configurar onPronto={entrar} /></Capa>;
   return (
     <Conectado
       conta={conta}
@@ -59,11 +64,26 @@ interface Props {
 
 function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }: Props) {
   const [aba, setAba] = useState<Aba>(() => (location.hash.slice(1) in ABAS ? (location.hash.slice(1) as Aba) : "painel"));
+  const [mais, setMais] = useState(false);
+  const menu = useRef<HTMLElement>(null);
   const b = useBoletim(conta, ajustes);
 
   useEffect(() => {
     history.replaceState(null, "", "#" + aba);
+    window.scrollTo(0, 0);
+    setMais(false);
   }, [aba]);
+  useEffect(() => {
+    if (!mais) return;
+    const fora = (e: PointerEvent) => { if (!menu.current?.contains(e.target as Node)) setMais(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMais(false); };
+    window.addEventListener("pointerdown", fora);
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("pointerdown", fora);
+      window.removeEventListener("keydown", esc);
+    };
+  }, [mais]);
   useEffect(() => {
     const ouvir = () => {
       const h = location.hash.slice(1);
@@ -80,29 +100,36 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }
 
   const precisaDados = aba === "painel" || aba === "materias" || aba === "calendario";
 
+  const botao = (a: Aba) => (
+    <button key={a} aria-current={aba === a ? "page" : undefined} onClick={() => { setAba(a); setMais(false); }}>
+      <Icone nome={a} />{ABAS[a]}
+    </button>
+  );
+
   return (
-    <>
+    <div className="app">
       <header className="topo">
-        <div>
-          <h1>Boletim</h1>
-          <p>{conta.nome} · {new URL(conta.canvasUrl).hostname}</p>
-        </div>
-        <nav className="abas" aria-label="Seções">
-          {(Object.keys(ABAS) as Aba[]).map((a) => (
-            <button key={a} aria-current={aba === a} onClick={() => setAba(a)}>{ABAS[a]}</button>
-          ))}
+        <p className="marca">Boletim</p>
+        <nav className="abas" aria-label="Seções" ref={menu}>
+          {PRINCIPAIS.map(botao)}
+          <div className={`abas-extras${mais ? " aberto" : ""}`} id="abas-extras">{EXTRAS.map(botao)}</div>
+          <button className="abas-mais" aria-expanded={mais} aria-controls="abas-extras" data-ativa={EXTRAS.includes(aba)} onClick={() => setMais(!mais)}>
+            <Icone nome="mais" />Mais
+          </button>
         </nav>
+        <p className="quem"><b>{conta.nome}</b><span>{new URL(conta.canvasUrl).hostname}</span></p>
       </header>
 
       <main>
-        {precisaDados && (
-          <div className="barra-acoes">
+        <div className="titulo">
+          <h1>{ABAS[aba]}</h1>
+          {precisaDados && <div className="titulo-acoes">
             <small>
               {b.dados && <>Atualizado às {new Date(b.dados.atualizadoEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · de {b.dados.ajustes.atualizarMin} em {b.dados.ajustes.atualizarMin} min</>}
             </small>
             <button onClick={atualizarAgora} disabled={b.carregando}>{b.carregando ? "Atualizando…" : "Atualizar agora"}</button>
-          </div>
-        )}
+          </div>}
+        </div>
         {precisaDados && b.erro && <p className="aviso perigo">{b.erro}</p>}
         {precisaDados && b.novas.length > 0 && <div className="aviso sucesso"><b>Notas novas:</b> {b.novas.join(" · ")}</div>}
 
@@ -114,6 +141,6 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSair, tema, setTema }
         {aba === "ajustes" && <AjustesView conta={conta} ajustes={ajustes} onAjustes={onAjustes} onConta={onConta} onSair={onSair} />}
         {aba === "aparencia" && <Aparencia tema={tema} onMudar={setTema} />}
       </main>
-    </>
+    </div>
   );
 }
