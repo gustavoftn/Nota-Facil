@@ -1,17 +1,20 @@
 import { useState, type FormEvent } from "react";
-import { api, type Conta } from "../api";
+import { api, contaTemporaria, mesmaPessoa, type Conta } from "../api";
 
 interface Props {
-  onPronto: (c: Conta) => void;
+  onPronto: (c: Conta, lembrar: boolean) => void;
   /** Quando já existe conta e o usuário só quer trocar o token */
-  urlAtual?: string;
+  contaAtual?: Conta;
 }
 
-export default function Configurar({ onPronto, urlAtual = "" }: Props) {
-  const [url, setUrl] = useState(urlAtual);
+export default function Configurar({ onPronto, contaAtual }: Props) {
+  const [url, setUrl] = useState(contaAtual?.canvasUrl ?? "");
   const [token, setToken] = useState("");
   const [erro, setErro] = useState("");
   const [testando, setTestando] = useState(false);
+  const [lembrar, setLembrar] = useState(() => !contaTemporaria());
+  /** Token de outra pessoa: espera a confirmação antes de apagar os dados da conta atual */
+  const [outraPessoa, setOutraPessoa] = useState<Conta | null>(null);
 
   const origem = (() => {
     try {
@@ -29,7 +32,9 @@ export default function Configurar({ onPronto, urlAtual = "" }: Props) {
       const cred = { canvasUrl: origem, token: token.trim() };
       const eu = await api.eu(cred);
       setToken("");
-      onPronto({ ...cred, nome: eu.nome });
+      const nova: Conta = { ...cred, id: eu.id, nome: eu.nome };
+      if (contaAtual && !mesmaPessoa(contaAtual, nova)) setOutraPessoa(nova);
+      else onPronto(nova, lembrar);
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -37,10 +42,25 @@ export default function Configurar({ onPronto, urlAtual = "" }: Props) {
     }
   }
 
+  if (outraPessoa && contaAtual)
+    return (
+      <div className="configurar cartao">
+        <h1>Trocar de conta</h1>
+        <p>
+          Este token é de <b>{outraPessoa.nome}</b>. Para uma pessoa não ver os dados da outra, o nome de exibição, os ajustes, simulações, lembretes e a
+          grade de <b>{contaAtual.nome}</b> serão apagados deste navegador.
+        </p>
+        <div className="linha">
+          <button className="perigo" onClick={() => onPronto(outraPessoa, lembrar)}>Apagar e trocar de conta</button>
+          <button onClick={() => setOutraPessoa(null)}>Cancelar</button>
+        </div>
+      </div>
+    );
+
   return (
     <form className="configurar cartao" onSubmit={enviar}>
       <h1>Conectar ao Canvas</h1>
-      <p>Funciona com qualquer instituição que usa o Canvas. Seu token fica salvo só neste navegador.</p>
+      <p>Funciona com qualquer instituição que usa o Canvas. Seu token não fica salvo no servidor.</p>
 
       <label>
         Endereço do Canvas da sua instituição
@@ -51,6 +71,18 @@ export default function Configurar({ onPronto, urlAtual = "" }: Props) {
         Token de acesso
         <input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Cole aqui o token gerado no Canvas" autoComplete="off" required />
       </label>
+
+      <label className="chip">
+        <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />
+        Lembrar de mim neste navegador
+      </label>
+      <p>
+        <small>
+          {lembrar
+            ? "Quem usar este navegador verá suas notas. Desmarque em computador compartilhado."
+            : "Sua conta e seus dados somem deste navegador quando você fechar a aba."}
+        </small>
+      </p>
 
       <details>
         <summary>Como gerar o token</summary>

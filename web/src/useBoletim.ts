@@ -1,5 +1,5 @@
 // Busca o boletim, atualiza sozinho e guarda o estado local (feitos, simulações, eventos pessoais).
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Simulacao } from "../../shared/calculo";
 import type { Ajustes, Boletim, Evento } from "../../shared/types";
 import { api, local, type Conta } from "./api";
@@ -43,18 +43,30 @@ export function useBoletim(conta: Conta, ajustes: Ajustes) {
   useEffect(() => local.gravar("boletim.simulacoes", simulacoes), [simulacoes]);
   useEffect(() => local.gravar("boletim.pessoais", pessoais), [pessoais]);
 
+  // Conta em uso agora (null depois de sair). Resposta que chega para outra conta é descartada.
+  const contaEmUso = useRef<Conta | null>(null);
+  useEffect(() => {
+    contaEmUso.current = conta;
+    return () => {
+      contaEmUso.current = null;
+    };
+  }, [conta]);
+
   const atualizar = useCallback(async () => {
     setCarregando(true);
     setErro("");
     try {
       const b = await api.boletim(conta, ajustes);
+      if (contaEmUso.current !== conta) return;
       setDados(b);
       setNovas(notasNovas(b));
     } catch (e) {
-      setErro((e as Error).message);
+      if (contaEmUso.current === conta) setErro((e as Error).message);
     } finally {
-      setCarregando(false);
-      setAgora(Date.now());
+      if (contaEmUso.current === conta) {
+        setCarregando(false);
+        setAgora(Date.now());
+      }
     }
   }, [conta, ajustes]);
 

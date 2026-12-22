@@ -43,7 +43,7 @@ export function lerPedido(corpo: unknown): { cred: Credenciais; aj: Ajustes } {
 
 export async function quemSou(cred: Credenciais): Promise<Usuario> {
   const eu = await canvas.eu(cred);
-  return { nome: eu.short_name || eu.name };
+  return { id: eu.id, nome: eu.short_name || eu.name };
 }
 
 /** Foto do Canvas, só se for https e não for a imagem padrão de quem não tem foto */

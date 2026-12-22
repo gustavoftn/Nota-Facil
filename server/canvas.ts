@@ -39,7 +39,7 @@ export interface CanvasAtividade {
   omit_from_final_grade?: boolean;
   submission?: CanvasEntrega;
 }
-export interface CanvasUsuario { name: string; short_name?: string }
+export interface CanvasUsuario { id: number; name: string; short_name?: string }
 export interface CanvasPerfil extends CanvasUsuario {
   primary_email?: string | null;
   login_id?: string | null;
