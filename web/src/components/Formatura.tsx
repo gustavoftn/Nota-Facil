@@ -99,7 +99,7 @@ export default function Formatura() {
       {vazia ? (
         <section className="cartao painel">
           <h2>Quanto falta para formar?</h2>
-          <p>Importe um arquivo de grade ou cadastre as matérias do seu curso. Tudo fica salvo só neste navegador.</p>
+          <p>Importe um arquivo de grade ou cadastre as matérias do seu curso. Tudo fica salvo na sua conta e aparece em qualquer aparelho.</p>
           <div className="linha">
             <button className="primario" onClick={() => arquivo.current?.click()}>Importar grade</button>
             <button onClick={() => setEditando(nova())}>Adicionar matéria</button>
@@ -185,7 +185,7 @@ export default function Formatura() {
               </label>
             ))}
           </div>
-          <p><small>A grade fica salva só neste navegador. Baixe uma cópia para não perder ou para abrir em outro aparelho.</small></p>
+          <p><small>A grade fica salva na sua conta. Baixe uma cópia se quiser guardar um arquivo ou passar para um colega.</small></p>
           <div className="linha">
             <button onClick={baixar}>Baixar cópia</button>
             <button onClick={() => arquivo.current?.click()}>Importar grade</button>

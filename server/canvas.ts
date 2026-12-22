@@ -2,13 +2,8 @@
 // Documentação: https://canvas.instructure.com/doc/api/
 
 import type { Credenciais } from "../shared/types.js";
+import { ErroApp } from "./erro.js";
 export type { Credenciais };
-
-export class ErroCanvas extends Error {
-  constructor(message: string, public status = 502) {
-    super(message);
-  }
-}
 
 // --- só os campos que usamos ---
 export interface CanvasTermo { id: number; name: string }
@@ -56,11 +51,16 @@ async function get<T>(cred: Credenciais, caminho: string): Promise<T> {
       headers: { Authorization: `Bearer ${cred.token}`, Accept: "application/json" },
       redirect: "error", // não segue redirecionamentos para outros sites
       signal: AbortSignal.timeout(20_000),
+    }).catch((e: Error) => {
+      if (e.name === "TimeoutError") throw e;
+      throw new ErroApp("Não foi possível falar com o Canvas. Confira o endereço da instituição.");
     });
-    if (res.status === 401) throw new ErroCanvas("Token inválido ou expirado", 401);
-    if (!res.ok) throw new ErroCanvas(`O Canvas respondeu ${res.status} em ${caminho}`);
+    if (res.status === 401) throw new ErroApp("Token do Canvas inválido ou expirado. Gere um novo e troque na aba Perfil.", 401);
+    if (!res.ok) throw new ErroApp(`O Canvas respondeu ${res.status} em ${caminho}`);
 
-    const dados: unknown = await res.json();
+    const dados: unknown = await res.json().catch(() => {
+      throw new ErroApp("Esse endereço não respondeu como um Canvas. Confira o endereço da instituição.");
+    });
     if (!Array.isArray(dados)) return dados as T;
     itens.push(...dados);
 

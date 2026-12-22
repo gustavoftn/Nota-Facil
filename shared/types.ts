@@ -15,16 +15,35 @@ export interface Ajustes {
   atualizarMin: number;
 }
 
-/** Conta do Canvas: fica salva só no navegador do usuário */
+/** Acesso ao Canvas. Só existe no servidor: o token nunca volta para o navegador */
 export interface Credenciais {
   canvasUrl: string;
   token: string;
 }
 
-/** Corpo enviado a cada chamada da API — o servidor não guarda nada */
-export interface Pedido extends Credenciais {
-  ajustes?: Partial<Ajustes>;
+/** Conta do app, sem nada secreto */
+export interface Conta {
+  usuario: string;
+  /** ID da pessoa no Canvas */
+  id: number;
+  nome: string;
+  canvasUrl: string;
 }
+
+/** Dados pessoais guardados na conta, para aparecerem em qualquer aparelho */
+export type DadosPessoais = Partial<Record<"ajustes" | "feitos" | "simulacoes" | "pessoais" | "grade" | "perfil", unknown>>;
+
+/** Resposta de quem entrou: conta, dados e se deve ser lembrada neste navegador */
+export interface ContaAberta {
+  conta: Conta;
+  lembrar: boolean;
+  dados: DadosPessoais;
+}
+
+export type AcaoConta = "criar" | "entrar" | "recuperar" | "sair" | "sessao" | "trocarToken" | "trocarSenha" | "salvarDados" | "excluir";
+
+export const USUARIO_VALIDO = /^[a-z0-9._-]{3,30}$/;
+export const SENHA_MINIMA = 8;
 
 export interface Usuario {
   /** ID no Canvas: é o que diferencia uma pessoa de outra na mesma instituição */
@@ -104,4 +123,6 @@ export interface Boletim {
 
 export interface Erro {
   erro: string;
+  /** "sessao" = precisa entrar de novo */
+  codigo?: "sessao";
 }

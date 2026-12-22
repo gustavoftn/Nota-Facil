@@ -1,26 +1,20 @@
 import { useEffect, useState } from "react";
 import type { Ajustes, Termo } from "../../../shared/types";
-import { api, contaTemporaria, type Conta } from "../api";
-import Configurar from "./Configurar";
+import { api } from "../api";
 
 interface Props {
-  conta: Conta;
   ajustes: Ajustes;
   onAjustes: (a: Ajustes) => void;
-  onConta: (c: Conta, lembrar?: boolean) => void;
-  onSair: () => void;
 }
 
-export default function AjustesView({ conta, ajustes, onAjustes, onConta, onSair }: Props) {
+export default function AjustesView({ ajustes, onAjustes }: Props) {
   const [aj, setAj] = useState<Ajustes>(ajustes);
   const [termos, setTermos] = useState<Termo[] | null>(null);
   const [msg, setMsg] = useState("");
-  const [trocarToken, setTrocarToken] = useState(false);
-  const [confirmaSair, setConfirmaSair] = useState(false);
 
   useEffect(() => {
-    api.termos(conta).then(setTermos).catch(() => setTermos([]));
-  }, [conta]);
+    api.termos().then(setTermos).catch(() => setTermos([]));
+  }, []);
 
   const minNaEscala = Math.round(((aj.notaMinimaPct * aj.escala) / 100) * 100) / 100;
 
@@ -79,29 +73,6 @@ export default function AjustesView({ conta, ajustes, onAjustes, onConta, onSair
         <span>{msg}</span>
         <button className="primario" onClick={() => { onAjustes(aj); setMsg("Ajustes salvos."); }}>Salvar ajustes</button>
       </div>
-
-      <section className="cartao">
-        <h2>Conexão</h2>
-        <p>
-          {conta.canvasUrl} · token terminado em <code>…{conta.token.slice(-4)}</code> · {contaTemporaria() ? "só até fechar esta aba" : "salvo neste navegador"}
-        </p>
-        {trocarToken ? (
-          <Configurar contaAtual={conta} onPronto={(c, lembrar) => { onConta(c, lembrar); setTrocarToken(false); setMsg("Conexão atualizada."); }} />
-        ) : (
-          <div className="linha">
-            <button onClick={() => setTrocarToken(true)}>Trocar instituição ou token</button>
-            {confirmaSair ? (
-              <>
-                <span>Apagar token, ajustes, simulações, lembretes, nome de exibição e a grade da aba Formatura deste navegador?</span>
-                <button className="perigo" onClick={onSair}>Sim, desconectar</button>
-                <button onClick={() => setConfirmaSair(false)}>Cancelar</button>
-              </>
-            ) : (
-              <button className="perigo" onClick={() => setConfirmaSair(true)}>Desconectar</button>
-            )}
-          </div>
-        )}
-      </section>
     </div>
   );
 }

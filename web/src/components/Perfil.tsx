@@ -1,9 +1,10 @@
-// Aba Perfil: quem está conectado, nome de exibição e resumo do curso.
+// Aba Perfil: a conta da pessoa, nome de exibição, dados do Canvas e resumo do curso.
 import { useEffect, useState, type FormEvent } from "react";
 import { GRADE_VAZIA, lerGrade, resumir } from "../../../shared/grade";
-import type { Perfil as DadosPerfil } from "../../../shared/types";
-import { api, local, type Conta } from "../api";
+import type { Conta, Perfil as DadosPerfil } from "../../../shared/types";
+import { api, local } from "../api";
 import { num } from "../formato";
+import { SuaConta, TrocarToken } from "./SuaConta";
 
 interface Props {
   conta: Conta;
@@ -11,7 +12,9 @@ interface Props {
   onApelido: (a: string) => void;
   /** Matérias ativas no Canvas; null enquanto o boletim não carregou */
   materias: number | null;
-  irPara: (aba: "formatura" | "ajustes") => void;
+  irPara: (aba: "formatura") => void;
+  onConta: (c: Conta) => void;
+  onSaiu: () => void;
 }
 
 function iniciais(nome: string): string {
@@ -20,7 +23,7 @@ function iniciais(nome: string): string {
   return letras.map((x) => [...x][0] ?? "").join("").toUpperCase();
 }
 
-export default function Perfil({ conta, apelido, onApelido, materias, irPara }: Props) {
+export default function Perfil({ conta, apelido, onApelido, materias, irPara, onConta, onSaiu }: Props) {
   const [dados, setDados] = useState<DadosPerfil | null>(null);
   const [erro, setErro] = useState("");
   const [tentativa, setTentativa] = useState(0);
@@ -34,7 +37,7 @@ export default function Perfil({ conta, apelido, onApelido, materias, irPara }: 
     setDados(null);
     setErro("");
     setFotoFalhou(false);
-    api.perfil(conta)
+    api.perfil()
       .then((d) => atual && setDados(d))
       .catch((e: Error) => atual && setErro(e.message));
     return () => { atual = false; };
@@ -77,7 +80,7 @@ export default function Perfil({ conta, apelido, onApelido, materias, irPara }: 
           </label>
           <button className="primario">Salvar nome</button>
         </div>
-        <small role="status">{msg || "Muda só neste navegador. Deixe em branco para usar o nome do Canvas."}</small>
+        <small role="status">{msg || "Aparece assim em todos os seus aparelhos. Deixe em branco para usar o nome do Canvas."}</small>
       </form>
 
       <section className="cartao">
@@ -97,7 +100,7 @@ export default function Perfil({ conta, apelido, onApelido, materias, irPara }: 
         <p>
           <small>Estes dados vêm da instituição. Para alterar, abra as <a href={`${conta.canvasUrl}/profile/settings`} target="_blank" rel="noreferrer">configurações do Canvas</a>.</small>
         </p>
-        <button onClick={() => irPara("ajustes")}>Trocar token ou desconectar</button>
+        <TrocarToken conta={conta} onConta={onConta} />
       </section>
 
       <section className="cartao">
@@ -109,6 +112,8 @@ export default function Perfil({ conta, apelido, onApelido, materias, irPara }: 
         </dl>
         <button onClick={() => irPara("formatura")}>{grade.disciplinas.length ? "Editar na aba Formatura" : "Cadastrar meu curso na aba Formatura"}</button>
       </section>
+
+      <SuaConta conta={conta} onSaiu={onSaiu} />
     </div>
   );
 }
