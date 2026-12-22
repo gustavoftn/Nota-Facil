@@ -32,6 +32,15 @@ export interface Usuario {
   nome: string;
 }
 
+/** Dados da própria conta no Canvas, mostrados na aba Perfil */
+export interface Perfil {
+  /** Nome completo do cadastro */
+  nome: string;
+  email: string | null;
+  login: string | null;
+  foto: string | null;
+}
+
 export interface Termo {
   id: number;
   nome: string;

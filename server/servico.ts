@@ -1,7 +1,7 @@
 // Lógica da API, sem estado: cada chamada traz URL, token e ajustes do próprio usuário.
 // Usada tanto pelo servidor local (Express) quanto pelas funções da Vercel (pasta api/).
 import { AJUSTES_PADRAO, validarAjustes } from "../shared/ajustes.js";
-import type { Ajustes, Boletim, Credenciais, Pedido, Termo, Usuario } from "../shared/types.js";
+import type { Ajustes, Boletim, Credenciais, Pedido, Perfil, Termo, Usuario } from "../shared/types.js";
 import { canvas, ErroCanvas } from "./canvas.js";
 import { eventosDoCurso, montarMateria } from "./notas.js";
 
@@ -46,6 +46,24 @@ export async function quemSou(cred: Credenciais): Promise<Usuario> {
   return { id: eu.id, nome: eu.short_name || eu.name };
 }
 
+/** Foto do Canvas, só se for https e não for a imagem padrão de quem não tem foto */
+function fotoDoCanvas(cred: Credenciais, avatar: string | null | undefined): string | null {
+  if (!avatar || !URL.canParse(avatar, cred.canvasUrl)) return null;
+  const url = new URL(avatar, cred.canvasUrl);
+  if (url.protocol !== "https:" || /\/(avatar-50|dotted_pic)\.png$/.test(url.pathname)) return null;
+  return url.href;
+}
+
+export async function lerPerfil(cred: Credenciais): Promise<Perfil> {
+  const p = await canvas.perfil(cred);
+  return {
+    nome: p.name,
+    email: p.primary_email || null,
+    login: p.login_id || null,
+    foto: fotoDoCanvas(cred, p.avatar_url),
+  };
+}
+
 export async function listarTermos(cred: Credenciais): Promise<Termo[]> {
   const mapa = new Map<number, Termo>();
   for (const c of await canvas.cursos(cred)) {
@@ -78,13 +96,14 @@ export async function montarBoletim(cred: Credenciais, aj: Ajustes): Promise<Bol
   };
 }
 
-export type Rota = "eu" | "termos" | "boletim";
+export type Rota = "eu" | "perfil" | "termos" | "boletim";
 
 /** Executa uma rota e devolve { status, corpo } — o formato de resposta fica com quem chama */
 export async function executar(rota: Rota, corpo: unknown): Promise<{ status: number; corpo: unknown }> {
   try {
     const { cred, aj } = lerPedido(corpo);
-    const dados = rota === "eu" ? await quemSou(cred) : rota === "termos" ? await listarTermos(cred) : await montarBoletim(cred, aj);
+    const dados =
+      rota === "eu" ? await quemSou(cred) : rota === "perfil" ? await lerPerfil(cred) : rota === "termos" ? await listarTermos(cred) : await montarBoletim(cred, aj);
     return { status: 200, corpo: dados };
   } catch (e) {
     const status = e instanceof ErroCanvas ? e.status : 502;

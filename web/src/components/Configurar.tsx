@@ -47,7 +47,7 @@ export default function Configurar({ onPronto, contaAtual }: Props) {
       <div className="configurar cartao">
         <h1>Trocar de conta</h1>
         <p>
-          Este token é de <b>{outraPessoa.nome}</b>. Para uma pessoa não ver os dados da outra, os ajustes, simulações, lembretes e a
+          Este token é de <b>{outraPessoa.nome}</b>. Para uma pessoa não ver os dados da outra, o nome de exibição, os ajustes, simulações, lembretes e a
           grade de <b>{contaAtual.nome}</b> serão apagados deste navegador.
         </p>
         <div className="linha">
