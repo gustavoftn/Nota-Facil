@@ -27,6 +27,8 @@ export interface Pedido extends Credenciais {
 }
 
 export interface Usuario {
+  /** ID no Canvas: é o que diferencia uma pessoa de outra na mesma instituição */
+  id: number;
   nome: string;
 }
 

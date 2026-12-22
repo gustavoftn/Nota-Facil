@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Ajustes } from "../../shared/types";
-import { ajustesSalvos, contaSalva, esquecerTudo, salvarAjustes, salvarConta, type Conta } from "./api";
+import { ajustesSalvos, aoMudarContaEmOutraAba, api, contaSalva, esquecerTudo, salvarAjustes, salvarConta, type Conta } from "./api";
 import { aplicarTema, carregarTema, salvarTema, type Tema } from "./tema";
 import { useBoletim } from "./useBoletim";
 import Configurar from "./components/Configurar";
@@ -16,6 +16,7 @@ type Aba = keyof typeof ABAS;
 
 export default function App() {
   const [conta, setConta] = useState<Conta | null>(contaSalva);
+  const [pessoa, setPessoa] = useState(0); // muda a cada troca de pessoa e recria as telas do zero
   const [ajustes, setAjustes] = useState<Ajustes>(ajustesSalvos);
   const [tema, setTema] = useState<Tema>(carregarTema);
 
@@ -28,14 +29,31 @@ export default function App() {
     return () => mq.removeEventListener("change", ouvir);
   }, [tema]);
 
-  function entrar(c: Conta) {
-    salvarConta(c);
+  // Outra aba entrou, saiu ou trocou de conta: recomeça com o que está salvo agora
+  useEffect(() => aoMudarContaEmOutraAba(() => location.reload()), []);
+
+  // Contas salvas por versões antigas não têm o ID do Canvas
+  useEffect(() => {
+    if (!conta || conta.id !== undefined) return;
+    let valendo = true;
+    api.eu(conta).then(({ id }) => {
+      if (valendo) entrar({ ...conta, id });
+    }).catch(() => { /* token vencido ou sem rede: tenta na próxima vez */ });
+    return () => { valendo = false; };
+  }, [conta]);
+
+  function entrar(c: Conta, lembrar?: boolean) {
+    if (salvarConta(c, lembrar)) {
+      setAjustes(ajustesSalvos());
+      setPessoa((n) => n + 1);
+    }
     setConta(c);
   }
 
   if (!conta) return <Configurar onPronto={entrar} />;
   return (
     <Conectado
+      key={pessoa}
       conta={conta}
       onConta={entrar}
       ajustes={ajustes}
@@ -49,7 +67,7 @@ export default function App() {
 
 interface Props {
   conta: Conta;
-  onConta: (c: Conta) => void;
+  onConta: (c: Conta, lembrar?: boolean) => void;
   ajustes: Ajustes;
   onAjustes: (a: Ajustes) => void;
   onSair: () => void;

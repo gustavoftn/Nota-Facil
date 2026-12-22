@@ -39,7 +39,7 @@ export interface CanvasAtividade {
   omit_from_final_grade?: boolean;
   submission?: CanvasEntrega;
 }
-export interface CanvasUsuario { name: string; short_name?: string }
+export interface CanvasUsuario { id: number; name: string; short_name?: string }
 
 /** GET com token + paginação automática (segue o cabeçalho Link rel="next"). */
 async function get<T>(cred: Credenciais, caminho: string): Promise<T> {

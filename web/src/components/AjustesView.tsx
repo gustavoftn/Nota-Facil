@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import type { Ajustes, Termo } from "../../../shared/types";
-import { api, type Conta } from "../api";
+import { api, contaTemporaria, type Conta } from "../api";
 import Configurar from "./Configurar";
 
 interface Props {
   conta: Conta;
   ajustes: Ajustes;
   onAjustes: (a: Ajustes) => void;
-  onConta: (c: Conta) => void;
+  onConta: (c: Conta, lembrar?: boolean) => void;
   onSair: () => void;
 }
 
@@ -83,10 +83,10 @@ export default function AjustesView({ conta, ajustes, onAjustes, onConta, onSair
       <section className="cartao">
         <h2>Conexão</h2>
         <p>
-          {conta.canvasUrl} · token terminado em <code>…{conta.token.slice(-4)}</code> · salvo neste navegador
+          {conta.canvasUrl} · token terminado em <code>…{conta.token.slice(-4)}</code> · {contaTemporaria() ? "só até fechar esta aba" : "salvo neste navegador"}
         </p>
         {trocarToken ? (
-          <Configurar urlAtual={conta.canvasUrl} onPronto={(c) => { onConta(c); setTrocarToken(false); setMsg("Conexão atualizada."); }} />
+          <Configurar contaAtual={conta} onPronto={(c, lembrar) => { onConta(c, lembrar); setTrocarToken(false); setMsg("Conexão atualizada."); }} />
         ) : (
           <div className="linha">
             <button onClick={() => setTrocarToken(true)}>Trocar instituição ou token</button>
