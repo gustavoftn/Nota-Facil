@@ -57,16 +57,16 @@ function CartaoMateria({ m, escala, minPct, sim, onSimular, onLimpar }: Props) {
         <span className={`etiqueta ${r.situacao}`}>{ROTULO_SITUACAO[r.situacao]}</span>
       </header>
 
-      <div className="barra" role="img" aria-label={`${pct(r.lancadoPct)} de ${escala}`}>
+      <p className="materia-nota"><b>{pct(r.lancadoPct)}</b> de {escala}</p>
+      <div className={`barra s-${r.situacao}`} role="img" aria-label={`${pct(r.lancadoPct)} de ${escala}`}>
         {r.maximoPct !== null && <i className="max" style={{ width: `${r.maximoPct}%` }} />}
         {simulando && <i className="simulado" style={{ width: `${r.simuladoPct}%` }} />}
         <i className="lancado" style={{ width: `${Math.min(100, r.lancadoPct)}%` }} />
         <em style={{ left: `${minPct}%` }} />
       </div>
       <small>
-        Lançado <b>{pct(r.lancadoPct)}</b> de {escala}
-        {simulando && <> · simulado <b>{pct(r.simuladoPct)}</b></>}
-        {r.maximoPct !== null ? ` · máximo possível ${pct(r.maximoPct)}` : " · curso com pesos (nota do Canvas)"}
+        {simulando && <>Simulado <b>{pct(r.simuladoPct)}</b> · </>}
+        {r.maximoPct !== null ? `Máximo possível ${pct(r.maximoPct)}` : "Curso com pesos (nota do Canvas)"}
         {r.aproveitamentoPct !== null && ` · aproveitamento ${num(r.aproveitamentoPct, 0)}%`}
       </small>
 
