@@ -339,7 +339,7 @@ textarea { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 14
 .perfil-topo > div { flex: 1 1 200px; overflow-wrap: anywhere; }
 .perfil-topo h2 { margin: 0; font-size: 1.6em; }
 .perfil-topo p { margin: 4px 0 0; color: var(--suave); }
-.avatar { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--primaria); color: var(--fundo); font-size: 1.8em; font-weight: 700; }
+.avatar { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--primaria); color: var(--sobre-primaria); font-size: 1.8em; font-weight: 700; }
 .perfil-nome { margin-bottom: 8px; }
 .perfil-nome > label { margin: 0; }
 .perfil-dados { margin: 0 0 var(--p); }
