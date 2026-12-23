@@ -378,3 +378,5 @@ textarea { line-height: 1.5; resize: vertical; }
 .resumo-texto h3 { margin: 1.3em 0 .4em; font-size: 1.1em; }
 .resumo-texto p, .resumo-texto ul, .resumo-texto ol { margin: 0 0 .8em; }
 .resumo-texto ul, .resumo-texto ol { padding-left: 1.4em; }
+.estudo-vistas { width: fit-content; max-width: 100%; margin-bottom: var(--p); }
+.plano-ia { margin-top: var(--p); }
