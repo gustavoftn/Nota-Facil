@@ -74,6 +74,7 @@ const SINCRONIZADAS = {
   "boletim.grade": "grade",
   "boletim.perfil": "perfil",
   "boletim.estudo": "estudo",
+  "boletim.resumos": "resumos",
 } as const satisfies Record<string, keyof DadosPessoais>;
 type Sincronizada = keyof typeof SINCRONIZADAS;
 const LISTA = Object.keys(SINCRONIZADAS) as Sincronizada[];

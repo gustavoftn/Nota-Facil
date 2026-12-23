@@ -86,10 +86,10 @@ button:disabled { opacity: .6; cursor: default; }
 button.primario { background: var(--primaria); color: var(--sobre-primaria); border-color: var(--primaria); font-weight: 600; }
 button.primario:hover:not(:disabled) { background: color-mix(in srgb, var(--primaria) 86%, var(--texto)); }
 button.perigo { color: var(--perigo-texto); border-color: var(--perigo); background: transparent; }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--alerta); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--alerta); outline-offset: 2px; }
 summary:focus-visible, a:focus-visible, .horario-rolagem:focus-visible { outline: 3px solid var(--alerta); outline-offset: 2px; border-radius: 4px; }
 label { display: grid; gap: 6px; font-weight: 600; margin-bottom: var(--p); }
-input, select { font: inherit; font-size: max(16px, 1em); font-weight: 400; min-height: 44px; padding: 8px 12px; border-radius: var(--raio-p); border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); width: 100%; }
+input, select, textarea { font: inherit; font-size: max(16px, 1em); font-weight: 400; min-height: 44px; padding: 8px 12px; border-radius: var(--raio-p); border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); width: 100%; }
 
 .cartao { background: var(--superficie); border-radius: var(--raio); padding: calc(var(--p) * 1.35); }
 .cartao h2 { margin-top: 0; font-size: 1.25em; }
@@ -368,3 +368,13 @@ button.texto, .configurar button.texto { width: auto; min-height: 44px; padding:
 .estudo-modulo a, .estudo-plano a { overflow-wrap: anywhere; }
 .estudo-plano label { margin: var(--p) 0 0; }
 @media (max-width: 1080px) { .estudo-plano { order: -1; } }
+textarea { line-height: 1.5; resize: vertical; }
+.resumos { margin-bottom: var(--p); }
+.resumos form { margin-top: var(--p); }
+.resumos .vazio { margin: 0; }
+.resumo-item { border-top: 1px solid var(--linha); }
+.resumo-item summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; }
+.resumo-texto { max-width: 70ch; overflow-wrap: anywhere; }
+.resumo-texto h3 { margin: 1.3em 0 .4em; font-size: 1.1em; }
+.resumo-texto p, .resumo-texto ul, .resumo-texto ol { margin: 0 0 .8em; }
+.resumo-texto ul, .resumo-texto ol { padding-left: 1.4em; }

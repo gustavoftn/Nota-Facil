@@ -31,7 +31,7 @@ export interface Conta {
 }
 
 /** Dados pessoais guardados na conta, para aparecerem em qualquer aparelho */
-export type DadosPessoais = Partial<Record<"ajustes" | "feitos" | "simulacoes" | "pessoais" | "grade" | "perfil" | "estudo", unknown>>;
+export type DadosPessoais = Partial<Record<"ajustes" | "feitos" | "simulacoes" | "pessoais" | "grade" | "perfil" | "estudo" | "resumos", unknown>>;
 
 /** Resposta de quem entrou: conta, dados e se deve ser lembrada neste navegador */
 export interface ContaAberta {

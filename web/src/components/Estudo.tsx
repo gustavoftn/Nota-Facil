@@ -5,6 +5,7 @@ import type { Guia, Material, TipoMaterial } from "../../../shared/types";
 import { api, local } from "../api";
 import { diaMes } from "../formato";
 import type { EstadoBoletim } from "../useBoletim";
+import Resumos from "./Resumos";
 
 const ROTULO: Record<TipoMaterial, string> = { arquivo: "Arquivo", pagina: "Página", link: "Link", discussao: "Discussão" };
 
@@ -44,6 +45,7 @@ export default function Estudo({ b, materiaId, onMateria }: Props) {
           {materias.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
         </select>
       </label>
+      <Resumos key={`r${materia.id}`} materiaId={materia.id} />
       <GuiaMateria key={materia.id} id={materia.id} agora={b.agora} prova={provas.find((p) => p.materiaId === materia.id)} />
     </>
   );
