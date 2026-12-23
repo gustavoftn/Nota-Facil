@@ -4,3 +4,6 @@ export class ErroApp extends Error {
     super(message);
   }
 }
+
+/** O Canvas não mostra esse conteúdo para a pessoa, mas o token está certo */
+export class SemPermissao extends ErroApp {}

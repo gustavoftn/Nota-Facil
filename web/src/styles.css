@@ -358,3 +358,13 @@ button.texto, .configurar button.texto { width: auto; min-height: 44px; padding:
 .entrada-opcoes { margin-bottom: var(--p); }
 .entrada-trocas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 8px; }
 .configurar > p.aviso.sucesso { color: var(--texto); margin: 0 0 var(--p); }
+
+/* ---------- guia de estudo ---------- */
+.estudo-materia { max-width: 520px; }
+.estudo-modulo summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 32px; }
+.estudo-modulo summary b { font-size: 1.1em; }
+.estudo-modulo summary small { flex: none; }
+.estudo-modulo .dia-lista { margin-bottom: 8px; }
+.estudo-modulo a, .estudo-plano a { overflow-wrap: anywhere; }
+.estudo-plano label { margin: var(--p) 0 0; }
+@media (max-width: 1080px) { .estudo-plano { order: -1; } }
