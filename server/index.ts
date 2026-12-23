@@ -10,7 +10,7 @@ const HOST = "127.0.0.1";
 const app = express();
 app.use(express.json({ limit: "1mb" }));
 
-for (const rota of ["conta", "perfil", "termos", "boletim"] as Rota[]) {
+for (const rota of ["conta", "perfil", "termos", "boletim", "guia"] as Rota[]) {
   app.post(`/api/${rota}`, async (req, res) => {
     const r = await responder(rota, { corpo: req.body, cookie: req.headers.cookie ?? null, ip: req.ip ?? "?", https: req.secure });
     if (r.setCookie) res.setHeader("Set-Cookie", r.setCookie);

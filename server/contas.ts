@@ -34,7 +34,7 @@ type LinhaSessao = Linha & { lembrar: boolean };
 
 const DIAS_LEMBRAR = 60;
 const LIMITE_DADOS = 500_000;
-const CAMPOS_DADOS = ["ajustes", "feitos", "simulacoes", "pessoais", "grade", "perfil"] as const;
+const CAMPOS_DADOS = ["ajustes", "feitos", "simulacoes", "pessoais", "grade", "perfil", "estudo", "resumos"] as const;
 
 // ---------- leitura do pedido ----------
 

@@ -6,6 +6,7 @@ import Entrada from "./components/Entrada";
 import Painel from "./components/Painel";
 import Materias from "./components/Materias";
 import Calendario from "./components/Calendario";
+import Estudo from "./components/Estudo";
 import Formatura from "./components/Formatura";
 import Perfil from "./components/Perfil";
 import AjustesView from "./components/AjustesView";
@@ -13,7 +14,7 @@ import Capa from "./components/Capa";
 import Icone from "./components/Icone";
 import Logo from "./components/Logo";
 
-const ABAS = { painel: "Painel", materias: "Matérias", calendario: "Calendário", formatura: "Formatura", perfil: "Perfil", ajustes: "Ajustes" } as const;
+const ABAS = { painel: "Painel", materias: "Matérias", calendario: "Calendário", formatura: "Formatura", estudo: "Guia de estudo", perfil: "Perfil", ajustes: "Ajustes" } as const;
 type Aba = keyof typeof ABAS;
 /** No celular estas ficam na barra de baixo; as outras entram em "Mais" */
 const PRINCIPAIS: Aba[] = ["painel", "materias", "calendario", "formatura"];
@@ -89,6 +90,7 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSaiu }: Props) {
   const [mais, setMais] = useState(false);
   const menu = useRef<HTMLElement>(null);
   const [apelido, setApelido] = useState(apelidoSalvo);
+  const [materiaEstudo, setMateriaEstudo] = useState<number | null>(null);
   const b = useBoletim(conta, ajustes);
 
   useEffect(() => {
@@ -121,7 +123,7 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSaiu }: Props) {
     b.atualizar();
   }
 
-  const precisaDados = aba === "painel" || aba === "materias" || aba === "calendario";
+  const precisaDados = aba === "painel" || aba === "materias" || aba === "calendario" || aba === "estudo";
 
   const botao = (a: Aba) => (
     <button key={a} aria-current={aba === a ? "page" : undefined} onClick={() => { setAba(a); setMais(false); }}>
@@ -158,7 +160,8 @@ function Conectado({ conta, onConta, ajustes, onAjustes, onSaiu }: Props) {
 
         {precisaDados && !b.dados && !b.erro && <p className="carregando">Buscando suas notas no Canvas…</p>}
         {b.dados && aba === "painel" && <Painel b={b} irPara={setAba} />}
-        {b.dados && aba === "materias" && <Materias b={b} />}
+        {b.dados && aba === "materias" && <Materias b={b} onEstudar={(id) => { setMateriaEstudo(id); setAba("estudo"); }} />}
+        {b.dados && aba === "estudo" && <Estudo b={b} materiaId={materiaEstudo} onMateria={setMateriaEstudo} />}
         {b.dados && aba === "calendario" && <Calendario b={b} />}
         {aba === "formatura" && <Formatura />}
         {aba === "perfil" && (

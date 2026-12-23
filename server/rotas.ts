@@ -2,9 +2,10 @@
 import { AJUSTES_PADRAO, validarAjustes } from "../shared/ajustes.js";
 import { credenciais, executarConta, type Contexto, type Resposta } from "./contas.js";
 import { ErroApp } from "./erro.js";
+import { montarGuia } from "./guia.js";
 import { lerPerfil, listarTermos, montarBoletim } from "./servico.js";
 
-export type Rota = "conta" | "perfil" | "termos" | "boletim";
+export type Rota = "conta" | "perfil" | "termos" | "boletim" | "guia";
 const COOKIE = "nf_sessao";
 
 async function executar(rota: Rota, corpo: unknown, ctx: Contexto): Promise<Resposta> {
@@ -12,6 +13,7 @@ async function executar(rota: Rota, corpo: unknown, ctx: Contexto): Promise<Resp
   const cred = await credenciais(ctx);
   if (rota === "perfil") return { corpo: await lerPerfil(cred) };
   if (rota === "termos") return { corpo: await listarTermos(cred) };
+  if (rota === "guia") return { corpo: await montarGuia(cred, (corpo as { materiaId?: unknown } | null)?.materiaId) };
   const { ajustes } = (corpo ?? {}) as { ajustes?: Parameters<typeof validarAjustes>[1] };
   return { corpo: await montarBoletim(cred, validarAjustes(AJUSTES_PADRAO, ajustes)) };
 }

@@ -4,7 +4,7 @@ import type { Materia, NotaAtividade } from "../../../shared/types";
 import { num, ROTULO_SITUACAO } from "../formato";
 import type { EstadoBoletim } from "../useBoletim";
 
-export default function Materias({ b }: { b: EstadoBoletim }) {
+export default function Materias({ b, onEstudar }: { b: EstadoBoletim; onEstudar: (materiaId: number) => void }) {
   const d = b.dados!;
   if (!d.materias.length) return <p className="vazio">Nenhuma matéria com notas nos períodos escolhidos. Confira a aba Ajustes.</p>;
   return (
@@ -18,6 +18,7 @@ export default function Materias({ b }: { b: EstadoBoletim }) {
           sim={b.simulacoes[m.id] ?? {}}
           onSimular={(id, v) => b.simular(m.id, id, v)}
           onLimpar={() => b.limparSimulacao(m.id)}
+          onEstudar={() => onEstudar(m.id)}
         />
       ))}
     </div>
@@ -31,9 +32,10 @@ interface Props {
   sim: Simulacao;
   onSimular: (atividadeId: number, valor: number | undefined) => void;
   onLimpar: () => void;
+  onEstudar: () => void;
 }
 
-function CartaoMateria({ m, escala, minPct, sim, onSimular, onLimpar }: Props) {
+function CartaoMateria({ m, escala, minPct, sim, onSimular, onLimpar, onEstudar }: Props) {
   const r = calcular(m, minPct, sim);
   const fator = escala / 100;
   /** converte pontos da matéria para a escala escolhida */
@@ -122,6 +124,7 @@ function CartaoMateria({ m, escala, minPct, sim, onSimular, onLimpar }: Props) {
           </tbody>
         </table>
       </details>
+      <button className="texto" onClick={onEstudar}>Abrir guia de estudo</button>
     </article>
   );
 }

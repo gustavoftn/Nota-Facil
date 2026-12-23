@@ -31,7 +31,7 @@ export interface Conta {
 }
 
 /** Dados pessoais guardados na conta, para aparecerem em qualquer aparelho */
-export type DadosPessoais = Partial<Record<"ajustes" | "feitos" | "simulacoes" | "pessoais" | "grade" | "perfil", unknown>>;
+export type DadosPessoais = Partial<Record<"ajustes" | "feitos" | "simulacoes" | "pessoais" | "grade" | "perfil" | "estudo" | "resumos", unknown>>;
 
 /** Resposta de quem entrou: conta, dados e se deve ser lembrada neste navegador */
 export interface ContaAberta {
@@ -119,6 +119,30 @@ export interface Boletim {
   materias: Materia[];
   /** Todas as atividades com data, de todas as matérias */
   eventos: Evento[];
+}
+
+export type TipoMaterial = "arquivo" | "pagina" | "link" | "discussao";
+
+export interface Material {
+  id: string;
+  nome: string;
+  tipo: TipoMaterial;
+  url: string;
+}
+
+export interface ModuloEstudo {
+  id: string;
+  nome: string;
+  /** O professor ainda não liberou */
+  bloqueado: boolean;
+  materiais: Material[];
+}
+
+/** Materiais de uma matéria, na ordem em que o professor organizou */
+export interface Guia {
+  modulos: ModuloEstudo[];
+  /** Partes que o Canvas não deixa a pessoa ver */
+  semAcesso: ("modulos" | "arquivos")[];
 }
 
 export interface Erro {

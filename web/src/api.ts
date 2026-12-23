@@ -1,5 +1,5 @@
 import { AJUSTES_PADRAO, validarAjustes } from "../../shared/ajustes";
-import type { AcaoConta, Ajustes, Boletim, Conta, ContaAberta, DadosPessoais, Erro, Perfil, Termo } from "../../shared/types";
+import type { AcaoConta, Ajustes, Boletim, Conta, ContaAberta, DadosPessoais, Erro, Guia, Perfil, Termo } from "../../shared/types";
 
 /** A sessão acabou ou agora é de outra pessoa: é preciso recomeçar */
 export class SemSessao extends Error {}
@@ -60,6 +60,7 @@ export const api = {
   perfil: () => chamar<Perfil>("perfil"),
   termos: () => chamar<Termo[]>("termos"),
   boletim: (ajustes: Ajustes) => chamar<Boletim>("boletim", { ajustes }),
+  guia: (materiaId: number) => chamar<Guia>("guia", { materiaId }),
 };
 
 const CHAVE_CONTA = "boletim.conta";
@@ -72,6 +73,8 @@ const SINCRONIZADAS = {
   "boletim.pessoais": "pessoais",
   "boletim.grade": "grade",
   "boletim.perfil": "perfil",
+  "boletim.estudo": "estudo",
+  "boletim.resumos": "resumos",
 } as const satisfies Record<string, keyof DadosPessoais>;
 type Sincronizada = keyof typeof SINCRONIZADAS;
 const LISTA = Object.keys(SINCRONIZADAS) as Sincronizada[];
