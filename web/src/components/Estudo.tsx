@@ -5,6 +5,8 @@ import type { Guia, Material, TipoMaterial } from "../../../shared/types";
 import { api, local } from "../api";
 import { diaMes } from "../formato";
 import type { EstadoBoletim } from "../useBoletim";
+import Documentos from "./Documentos";
+import PlanoIA from "./PlanoIA";
 import Resumos from "./Resumos";
 
 const ROTULO: Record<TipoMaterial, string> = { arquivo: "Arquivo", pagina: "Página", link: "Link", discussao: "Discussão" };
@@ -28,6 +30,7 @@ interface Props {
 }
 
 export default function Estudo({ b, materiaId, onMateria }: Props) {
+  const [vista, setVista] = useState<"estudar" | "documentos">("estudar");
   const materias = b.dados!.materias;
   const provas = b.eventos.filter((e) => e.tipo === "prova" && e.status === "pendente" && Date.parse(e.data) > b.agora);
   // Sem escolha, abre na matéria da prova mais próxima
@@ -39,6 +42,11 @@ export default function Estudo({ b, materiaId, onMateria }: Props) {
   if (!materia) return <p className="vazio">Nenhuma matéria com notas nos períodos escolhidos. Confira a aba Ajustes.</p>;
   return (
     <>
+      <div className="segmentos estudo-vistas">
+        <button aria-pressed={vista === "estudar"} onClick={() => setVista("estudar")}>Estudar</button>
+        <button aria-pressed={vista === "documentos"} onClick={() => setVista("documentos")}>Arquivos por matéria</button>
+      </div>
+      {vista === "documentos" ? <Documentos materias={materias} onEstudar={(id) => { onMateria(id); setVista("estudar"); }} /> : <>
       <label className="estudo-materia">
         Matéria
         <select value={materia.id} onChange={(e) => onMateria(Number(e.target.value))}>
@@ -46,12 +54,13 @@ export default function Estudo({ b, materiaId, onMateria }: Props) {
         </select>
       </label>
       <Resumos key={`r${materia.id}`} materiaId={materia.id} />
-      <GuiaMateria key={materia.id} id={materia.id} agora={b.agora} prova={provas.find((p) => p.materiaId === materia.id)} />
+      <GuiaMateria key={materia.id} id={materia.id} nome={materia.nome} agora={b.agora} prova={provas.find((p) => p.materiaId === materia.id)} />
+      </>}
     </>
   );
 }
 
-function GuiaMateria({ id, agora, prova }: { id: number; agora: number; prova?: { nome: string; data: string } }) {
+function GuiaMateria({ id, nome, agora, prova }: { id: number; nome: string; agora: number; prova?: { nome: string; data: string } }) {
   const [guia, setGuia] = useState<Guia | null>(null);
   const [erro, setErro] = useState("");
   const [tentativa, setTentativa] = useState(0);
@@ -187,6 +196,7 @@ function GuiaMateria({ id, agora, prova }: { id: number; agora: number; prova?: 
           <input type="date" min={hoje} value={data} onChange={(e) => escolherData(e.target.value)} />
         </label>
         {escolhida && prova && <button className="texto" onClick={() => escolherData("")}>Usar a data do Canvas ({diaMes(prova.data)})</button>}
+        <PlanoIA materia={nome} prova={data} hoje={hoje} modulos={guia.modulos.filter((m) => !m.bloqueado)} estudados={estudados} />
       </section>
     </div>
   );
