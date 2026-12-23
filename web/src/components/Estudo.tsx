@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { diaLocal, planejar, type Estudados } from "../../../shared/estudo";
 import type { Guia, Material, TipoMaterial } from "../../../shared/types";
 import { api, local } from "../api";
-import { contagem, diaMes } from "../formato";
+import { diaMes } from "../formato";
 import type { EstadoBoletim } from "../useBoletim";
 
 const ROTULO: Record<TipoMaterial, string> = { arquivo: "Arquivo", pagina: "Página", link: "Link", discussao: "Discussão" };
@@ -172,7 +172,7 @@ function GuiaMateria({ id, agora, prova }: { id: number; agora: number; prova?: 
         ) : (
           <>
             <p>
-              {prova && !escolhida && <><b>{prova.nome}</b> em {diaMes(prova.data)} ({contagem(prova.data, agora)}). </>}
+              {prova && !escolhida && <><b>{prova.nome}</b> em {diaMes(prova.data)}. </>}
               {plano.dias === 1
                 ? "Hoje é o último dia para estudar."
                 : <>Com <b>{plano.porDia} por dia</b>, você termina em {plano.dias} dias, contando hoje.</>}
